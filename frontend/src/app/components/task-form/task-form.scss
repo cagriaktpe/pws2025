@@ -1,0 +1,22 @@
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.flex-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.flex-field {
+  flex: 1;
+}
+
+.flex-field-1-2 {
+  flex: 0.5;
+}
+
+.team-chip {
+  margin-right: 0.5rem;
+}

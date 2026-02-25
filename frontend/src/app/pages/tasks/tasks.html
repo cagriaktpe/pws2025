@@ -1,0 +1,84 @@
+@if(isInRole([0,1])) {
+  <div class="tasks-page-container">
+    <div class="controls-container">
+      @if(isInRole([0])) {
+        <button mat-raised-button class="new-task-button" color="primary" (click)="openDialog()">
+          Add Task
+        </button>
+      }
+
+      <div class="spacer"></div>
+
+      <button mat-icon-button [matBadge]="filtered" matBadgePosition="above after" class="badge-spacing" [hidden]="total == filtered" (click)="makeReport(false)">
+        <mat-icon>filter_alt</mat-icon>
+      </button>
+
+      <button mat-icon-button [matBadge]="total" matBadgePosition="above after" class="badge-spacing" (click)="makeReport(true)">
+        <mat-icon>assignment</mat-icon>
+      </button>
+
+      <mat-form-field appearance="outline" class="team-filter-field">
+        <mat-label>Team Filter</mat-label>
+        <mat-select [formControl]="teamFilterControl" multiple>
+          <mat-select-trigger>
+            @if(teamFilterControl.value && teamFilterControl.value.length > 0) {
+              {{ teamFilterControl.value.length }} team(s) selected
+            } @else {
+              All teams
+            }
+          </mat-select-trigger>
+          @for (team of teams; track team.id) {
+            <mat-option [value]="team.id">
+              {{ team.name }} - {{ team.longname }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Filter</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [formControl]="filterControl" placeholder="Filter"/>
+      </mat-form-field>
+
+    </div>
+
+    <div class="gantt-container">
+      <h3>Task Timeline (Gantt Chart)</h3>
+      @if(ganttTasks.length > 0) {
+        <div class="gantt-chart">
+          <div class="gantt-timeline">
+            <div class="gantt-timeline-label">{{ ganttMinDate | date:'mediumDate' }}</div>
+            <div class="gantt-timeline-bar"></div>
+            <div class="gantt-timeline-label">{{ ganttMaxDate | date:'mediumDate' }}</div>
+          </div>
+          @for(task of ganttTasks; track task.id) {
+            <div class="gantt-row">
+              <div class="gantt-task-name">{{ task.name }}</div>
+              <div class="gantt-task-bar-container">
+                <div 
+                  class="gantt-task-bar" 
+                  [style.left.%]="task.leftPercent"
+                  [style.width.%]="task.widthPercent"
+                  [style.background-color]="task.team_object?.color || '#3f51b5'"
+                  [matTooltip]="'Task: ' + task.name + '\nTeam: ' + task.team_object?.name + '\nPerson: ' + task.person_object?.firstname + ' ' + task.person_object?.lastname + '\nStart: ' + task.startDateFormatted + '\nEnd: ' + task.endDateFormatted"
+                  matTooltipPosition="above">
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="no-tasks-message">No tasks to display</p>
+      }
+    </div>
+
+    <div class="table-container">
+      <tasks-table 
+        [filter]="filterControl.value || ''" 
+        [teamFilter]="teamFilterControl.value || []"
+        (countsChange)="onCountsChange($event)">
+      </tasks-table>
+    </div>
+  </div>
+}

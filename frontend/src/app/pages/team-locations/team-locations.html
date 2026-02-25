@@ -1,0 +1,66 @@
+<div class="page-container">
+  <h1>Team Locations</h1>
+  
+  <div class="map-container">
+    <div id="locations-map" class="map"></div>
+  </div>
+
+  @if(loading) {
+    <div class="loading">
+      <mat-spinner [diameter]="32"></mat-spinner>
+      <span>Loading distances...</span>
+    </div>
+  }
+
+  @if(!loading && distances.length > 0) {
+    <div class="distances-container">
+      <h2>Walking Distances Between Locations</h2>
+      <table mat-table [dataSource]="distances" class="distances-table">
+        
+        <ng-container matColumnDef="from">
+          <th mat-header-cell *matHeaderCellDef>From</th>
+          <td mat-cell *matCellDef="let element">{{ element.from_name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="to">
+          <th mat-header-cell *matHeaderCellDef>To</th>
+          <td mat-cell *matCellDef="let element">{{ element.to_name }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="distance">
+          <th mat-header-cell *matHeaderCellDef>Distance</th>
+          <td mat-cell *matCellDef="let element">{{ element.distance_km }} km</td>
+        </ng-container>
+
+        <ng-container matColumnDef="duration">
+          <th mat-header-cell *matHeaderCellDef>Walking Time</th>
+          <td mat-cell *matCellDef="let element">{{ element.duration_min }} min</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  }
+
+  @if(!loading && distances.length === 0 && teams.length === 1) {
+    <div class="no-data">
+      <mat-icon>info</mat-icon>
+      <p>Only one team with location found. At least 2 teams with locations are needed to calculate walking distances.</p>
+    </div>
+  }
+
+  @if(!loading && distances.length === 0 && teams.length > 1) {
+    <div class="no-data">
+      <mat-icon>warning</mat-icon>
+      <p>Unable to calculate walking distances between teams. The routing service may be unavailable or the locations may be too far apart.</p>
+    </div>
+  }
+
+  @if(!loading && teams.length === 0) {
+    <div class="no-data">
+      <mat-icon>info</mat-icon>
+      <p>No teams with locations found. Please add team locations first.</p>
+    </div>
+  }
+</div>

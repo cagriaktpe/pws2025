@@ -1,0 +1,61 @@
+<div #tableContainer class="tasks-table-container">
+  <table mat-table [dataSource]="tasks" class="mat-compact-table mat-mdc-table" matSort matSortDisableClear (matSortChange)="onSortChange($event)">
+
+    <ng-container matColumnDef="id">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="1" class="centered"> ID </th>
+      <td mat-cell *matCellDef="let task" class="centered"> {{ task.id }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="2"> Task Name </th>
+      <td mat-cell *matCellDef="let task"> {{ task.name }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="team">
+      <th mat-header-cell *matHeaderCellDef> Team </th>
+      <td mat-cell *matCellDef="let task">
+        @if(task.team_object) {
+          <mat-chip [style.background-color]="task.team_object.color" [ngStyle]="{
+            '--mat-chip-label-text-color': getContrastColor(task.team_object.color),
+            'background-color': task.team_object.color
+          }"> {{ task.team_object.name }} </mat-chip>
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="person">
+      <th mat-header-cell *matHeaderCellDef> Person </th>
+      <td mat-cell *matCellDef="let task">
+        @if(task.person_object) {
+          {{ task.person_object.firstname }} {{ task.person_object.lastname }}
+        }
+      </td>
+    </ng-container>
+
+    <ng-container matColumnDef="start_date">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="5" class="centered"> Start Date </th>
+      <td mat-cell *matCellDef="let task" class="centered"> {{ formatDate(task.start_date) }} </td>
+    </ng-container>
+
+    <ng-container matColumnDef="end_date">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header="6" class="centered"> End Date </th>
+      <td mat-cell *matCellDef="let task" class="centered"> {{ formatDate(task.end_date) }} </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+      (click)="openDialog(row)"
+      class="clickable-row"
+      [attr.id]="'task-' + row.id">
+    </tr>
+  </table>
+
+  <div #loadMore class="sentinel"></div>
+
+  @if (loading) { 
+    <div class="loading-wrapper">
+      <mat-spinner [diameter]="24"></mat-spinner>
+      <span>Loading more...</span>
+    </div>
+  }
+</div>
